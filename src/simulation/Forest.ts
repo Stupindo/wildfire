@@ -9,6 +9,10 @@ export class Forest {
   height: number;
   grid: Uint8Array;
   private nextGrid: Uint8Array;
+  
+  // Stats
+  treeCount: number = 0;
+  burnedCount: number = 0;
 
   constructor(width: number, height: number) {
     this.width = width;
@@ -22,6 +26,8 @@ export class Forest {
     this.height = height;
     this.grid = new Uint8Array(width * height);
     this.nextGrid = new Uint8Array(width * height);
+    this.treeCount = 0;
+    this.burnedCount = 0;
   }
 
   spawnTrees(count: number) {
@@ -29,6 +35,7 @@ export class Forest {
       const idx = Math.floor(Math.random() * this.grid.length);
       if (this.grid[idx] === CellState.Empty) {
         this.grid[idx] = CellState.Tree;
+        this.treeCount++;
       }
     }
   }
@@ -37,6 +44,8 @@ export class Forest {
     const idx = Math.floor(Math.random() * this.grid.length);
     if (this.grid[idx] === CellState.Tree) {
       this.grid[idx] = CellState.Burning;
+      this.treeCount--;
+      this.burnedCount++;
     }
   }
 
@@ -81,7 +90,16 @@ export class Forest {
       // We check the OLD grid state to see if it's a tree
       // But we update the NEW grid state to Burning
       if (this.grid[idx] === CellState.Tree) {
-        this.nextGrid[idx] = CellState.Burning;
+        // In this specific double-buffer logic:
+        // We need to be careful not to double-count if multiple neighbors ignite the same tree.
+        
+        // Let's check if we already marked it as Burning in nextGrid (which starts as copy of grid)
+        // If grid[idx] is Tree, and nextGrid[idx] is ALREADY Burning, it means another neighbor ignited it this tick.
+        if (this.nextGrid[idx] !== CellState.Burning) {
+             this.treeCount--;
+             this.burnedCount++;
+             this.nextGrid[idx] = CellState.Burning;
+        }
       }
     }
   }
