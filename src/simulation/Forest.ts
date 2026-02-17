@@ -13,6 +13,7 @@ export class Forest {
   // Stats
   treeCount: number = 0;
   burnedCount: number = 0;
+  totalGrown: number = 0;
 
   constructor(width: number, height: number) {
     this.width = width;
@@ -28,6 +29,7 @@ export class Forest {
     this.nextGrid = new Uint8Array(width * height);
     this.treeCount = 0;
     this.burnedCount = 0;
+    this.totalGrown = 0;
   }
 
   spawnTrees(count: number) {
@@ -36,6 +38,7 @@ export class Forest {
       if (this.grid[idx] === CellState.Empty) {
         this.grid[idx] = CellState.Tree;
         this.treeCount++;
+        this.totalGrown++;
       }
     }
   }

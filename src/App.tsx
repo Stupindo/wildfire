@@ -22,7 +22,12 @@ function App() {
   // Using React state for UI updates might be too slow for 60fps if we update every frame.
   // But for a stats panel, updating every ~100ms or so is fine.
   // Let's use a ref for the counters and a separate state for the display to throttle UI updates.
-  const [stats, setStats] = useState({ treeCount: 0, burnedInLast10s: 0 });
+  const [stats, setStats] = useState({ 
+    treeCount: 0, 
+    burnedInLast10s: 0,
+    totalGrown: 0,
+    totalBurned: 0
+  });
   const lastStatsUpdateRef = useRef<number>(0);
 
   const requestRef = useRef<number>();
@@ -55,7 +60,7 @@ function App() {
         rendererRef.current.resize(params.width, params.height);
         rendererRef.current.draw(forestRef.current);
       }
-      setStats({ treeCount: 0, burnedInLast10s: 0 });
+      setStats({ treeCount: 0, burnedInLast10s: 0, totalGrown: 0, totalBurned: 0 });
       burnHistoryRef.current = [];
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,7 +122,9 @@ function App() {
         
         setStats({
             treeCount: forest.treeCount,
-            burnedInLast10s: burnedDelta
+            burnedInLast10s: burnedDelta,
+            totalGrown: forest.totalGrown,
+            totalBurned: forest.burnedCount
         });
         lastStatsUpdateRef.current = now;
     }
@@ -156,7 +163,7 @@ function App() {
     if (rendererRef.current) {
        rendererRef.current.draw(forestRef.current);
     }
-    setStats({ treeCount: 0, burnedInLast10s: 0 });
+    setStats({ treeCount: 0, burnedInLast10s: 0, totalGrown: 0, totalBurned: 0 });
     burnHistoryRef.current = [];
   };
 
@@ -177,7 +184,12 @@ function App() {
             <div style={{ display: 'flex', justifyContent: 'center' }}>
                 <SimulationView onMount={handleCanvasMount} />
             </div>
-            <StatsPanel treeCount={stats.treeCount} burnedInLast10s={stats.burnedInLast10s} />
+            <StatsPanel 
+                treeCount={stats.treeCount} 
+                burnedInLast10s={stats.burnedInLast10s} 
+                totalGrown={stats.totalGrown}
+                totalBurned={stats.totalBurned}
+            />
         </div>
       </div>
     </div>
