@@ -77,7 +77,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
       <div style={{ gridColumn: '1 / span 2', paddingTop: '10px', display: 'flex', gap: '10px' }}>
         <button onClick={onToggle} style={{ flex: 1, backgroundColor: running ? '#d32f2f' : '#388e3c' }}>
-          {running ? 'Stop' : 'Start'}
+          {running ? 'Pause' : 'Start'}
         </button>
         <button onClick={onReset} style={{ flex: 1 }} disabled={running}>
           Reset

@@ -43,7 +43,8 @@ function App() {
         rendererRef.current.draw(forestRef.current);
       }
     }
-  }, [params.width, params.height, running]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.width, params.height]);
 
   const animate = useCallback((time: number) => {
     if (!lastTimeRef.current) lastTimeRef.current = time;
