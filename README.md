@@ -1,73 +1,80 @@
-# React + TypeScript + Vite
+# Wildfire Simulation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based simulation of forest fires using cellular automata principles, built with **React**, **TypeScript**, and **Vite**.
 
-Currently, two official plugins are available:
+![Wildfire Simulation](https://via.placeholder.com/800x400?text=Wildfire+Simulation+Preview)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **Real-time Visualization**: Watch trees grow and fires spread on a customizable grid.
+- **Configurable Parameters**:
+  - **Grid Size**: Simulation width and height.
+  - **Tree Spawning**: Rate of new tree growth.
+  - **Lightning Strikes**: Frequency of fire ignition.
+- **High Performance**: Uses HTML5 Canvas with `ImageData` manipulation to handle large grids (e.g., 500x500+) at smooth 60 FPS.
+- **Live Statistics**:
+  - Real-time tree count.
+  - Burn rate monitoring (last 10 seconds).
+  - Total historical stats (Total Grown, Total Burned).
+  - Live graph visualization.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting Started
 
-## Expanding the ESLint configuration
+### Prerequisites
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Node.js (v16 or higher)
+- npm or yarn
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Installation
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1.  Clone the repository.
+2.  Install dependencies:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+    ```bash
+    npm install
+    ```
+
+### Running the App
+
+Start the development server:
+
+```bash
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Architecture
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The application separates the simulation logic from the React UI to ensure high performance.
+
+### 1. `Forest` (Simulation Engine)
+
+- **Location**: `src/simulation/Forest.ts`
+- **Logic**: Manages the grid state using a 1D `Uint8Array` for memory efficiency.
+- **Double Buffering**: Uses `grid` and `nextGrid` buffers to ensure atomic state updates during a tick (preventing cascading updates within a single frame).
+- **Rules**:
+  - **Growth**: Random trees appear on empty spots.
+  - **Ignition**: Lightning hits random spots; if it hits a tree, it burns.
+  - **Spread**: Fire spreads to all 8 neighbors (Moore neighborhood).
+  - **Decay**: Burning trees turn empty in the next tick.
+
+### 2. `Renderer` (Visualization)
+
+- **Location**: `src/simulation/Renderer.ts`
+- **Logic**: Maps the `Forest` grid directly to an HTML5 Canvas `ImageData` buffer.
+- **Optimization**: Updates pixel data directly rather than drawing thousands of rectangle shapes, allowing for massive grid sizes without rendering overhead.
+
+### 3. `App` (Game Loop)
+
+- **Location**: `src/App.tsx`
+- **Logic**: Uses `requestAnimationFrame` to drive the simulation loop.
+  - **Tick**: Advances the forest simulation.
+  - **Draw**: Triggers the renderer.
+  - **Stats**: Collects and throttles data updates for the UI (Panel & Graph).
+
+### 4. UI Components
+
+- **`ControlPanel`**: React inputs for tweaking simulation parameters in real-time.
+- **`StatsPanel`**: Displays current counter values.
+- **`StatsGraph`**: SVG-based line chart for visualizing trends over time.

@@ -3,11 +3,14 @@ import './App.css';
 import { Forest } from './simulation/Forest';
 import { Renderer } from './simulation/Renderer';
 // ... imports ...
+// ... imports
 import { ControlPanel, type SimulationParams } from './components/ControlPanel';
 import { SimulationView } from './components/SimulationView';
 import { StatsPanel } from './components/StatsPanel';
+import { StatsGraph, type GraphDataPoint } from './components/StatsGraph';
 
 function App() {
+  // ... existing state
   const [params, setParams] = useState<SimulationParams>({
     width: 200,
     height: 200,
@@ -18,19 +21,20 @@ function App() {
 
   const [running, setRunning] = useState(false);
   
-  // Stats State (updated via animation frame for performance, or React state for UI?)
-  // Using React state for UI updates might be too slow for 60fps if we update every frame.
-  // But for a stats panel, updating every ~100ms or so is fine.
-  // Let's use a ref for the counters and a separate state for the display to throttle UI updates.
   const [stats, setStats] = useState({ 
     treeCount: 0, 
     burnedInLast10s: 0,
     totalGrown: 0,
     totalBurned: 0
   });
+  
+  // Graph Data State
+  const [graphData, setGraphData] = useState<GraphDataPoint[]>([]);
+  
   const lastStatsUpdateRef = useRef<number>(0);
+  const lastGraphUpdateRef = useRef<number>(0);
 
-  const requestRef = useRef<number>();
+  const requestRef = useRef<number | undefined>(undefined);
   const lastTimeRef = useRef<number>(0);
   
   // Refs for engine
@@ -61,6 +65,7 @@ function App() {
         rendererRef.current.draw(forestRef.current);
       }
       setStats({ treeCount: 0, burnedInLast10s: 0, totalGrown: 0, totalBurned: 0 });
+      setGraphData([]); // Reset graph on resize/stop
       burnHistoryRef.current = [];
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -115,11 +120,11 @@ function App() {
         history.shift();
     }
 
-    // Update UI every 100ms
+    const oldest = history.length > 0 ? history[0].totalBurned : forest.burnedCount;
+    const burnedDelta = forest.burnedCount - oldest;
+
+    // Update UI Panel every 100ms
     if (now - lastStatsUpdateRef.current > 100) {
-        const oldest = history.length > 0 ? history[0].totalBurned : forest.burnedCount;
-        const burnedDelta = forest.burnedCount - oldest;
-        
         setStats({
             treeCount: forest.treeCount,
             burnedInLast10s: burnedDelta,
@@ -127,6 +132,19 @@ function App() {
             totalBurned: forest.burnedCount
         });
         lastStatsUpdateRef.current = now;
+    }
+
+    // Update Graph every 2,000ms (2s)
+    if (now - lastGraphUpdateRef.current > 2000) {
+        setGraphData(prev => [
+            ...prev, 
+            { 
+                time: now, 
+                treeCount: forest.treeCount, 
+                burnedLast10s: burnedDelta 
+            }
+        ]);
+        lastGraphUpdateRef.current = now;
     }
 
     requestRef.current = requestAnimationFrame(animate);
@@ -137,11 +155,10 @@ function App() {
       lastTimeRef.current = 0;
       timers.current.spawn = 0;
       timers.current.lightning = 0;
-      // Reset history baseline on start? No, keep it continuous or reset?
-      // If we paused, time gap might be huge. Let's clear history on start to avoid jumps?
-      // Actually, performance.now() keeps going. If we pause for 1 hour, the 10s window is long gone.
-      // So clearing history is safer to avoid "0 burn rate" calculated against 1 hour ago.
-      burnHistoryRef.current = []; 
+      burnHistoryRef.current = [];
+      lastGraphUpdateRef.current = performance.now(); 
+      // Add initial point?
+      setGraphData([{ time: performance.now(), treeCount: 0, burnedLast10s: 0 }]);
       
       requestRef.current = requestAnimationFrame(animate);
     } else {
@@ -164,6 +181,7 @@ function App() {
        rendererRef.current.draw(forestRef.current);
     }
     setStats({ treeCount: 0, burnedInLast10s: 0, totalGrown: 0, totalBurned: 0 });
+    setGraphData([]);
     burnHistoryRef.current = [];
   };
 
@@ -190,6 +208,7 @@ function App() {
                 totalGrown={stats.totalGrown}
                 totalBurned={stats.totalBurned}
             />
+            <StatsGraph data={graphData} />
         </div>
       </div>
     </div>
