@@ -13,5 +13,9 @@ export const SimulationView: React.FC<SimulationViewProps> = ({ onMount }) => {
     }
   }, [onMount]);
 
-  return <canvas ref={canvasRef} style={{ border: '1px solid #666', imageRendering: 'pixelated' }} />;
+  return (
+    <div className="canvas-hero">
+      <canvas ref={canvasRef} />
+    </div>
+  );
 };

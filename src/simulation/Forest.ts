@@ -1,8 +1,10 @@
-export enum CellState {
-  Empty = 0,
-  Tree = 1,
-  Burning = 2,
-}
+export const CellState = {
+  Empty: 0,
+  Tree: 1,
+  Burning: 2,
+} as const;
+
+export type CellState = (typeof CellState)[keyof typeof CellState];
 
 export class Forest {
   width: number;
