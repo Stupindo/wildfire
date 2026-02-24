@@ -2,7 +2,7 @@
 
 A web-based simulation of forest fires using cellular automata principles, built with **React**, **TypeScript**, and **Vite**.
 
-![Wildfire Simulation](https://via.placeholder.com/800x400?text=Wildfire+Simulation+Preview)
+https://wildfire-kappa.vercel.app/
 
 ## Features
 
