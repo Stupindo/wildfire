@@ -66,7 +66,7 @@ export const StatsGraph: React.FC<StatsGraphProps> = ({ data }) => {
             Waiting for data… (updates every 2s)
           </div>
         ) : (
-          <div style={{ overflowX: 'auto', width: '100%', height: '100%' }}>
+          <div style={{ overflowX: 'auto', width: '100%', flex: 1, minHeight: 0 }}>
             <svg
               viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`}
               preserveAspectRatio="none"
