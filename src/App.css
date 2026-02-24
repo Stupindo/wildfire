@@ -110,6 +110,71 @@ canvas {
   margin: 0 0 12px;
 }
 
+/* ── Mode Toggle ───────────────────────────────────────────── */
+.mode-toggle-section {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.mode-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.mode-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.28);
+  transition: color 0.2s;
+  user-select: none;
+  letter-spacing: 0.02em;
+}
+
+.mode-label--active {
+  color: rgba(255,255,255,0.85);
+}
+
+/* The switch track */
+.mode-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.mode-switch--on {
+  background: rgba(16,185,129,0.2);
+  border-color: rgba(16,185,129,0.4);
+}
+
+/* The thumb */
+.mode-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), background 0.2s;
+  display: block;
+}
+
+.mode-switch--on .mode-switch-thumb {
+  transform: translateX(18px);
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16,185,129,0.7);
+}
+
+
 /* ── Slider Row ────────────────────────────────────────────────── */
 .slider-row {
   margin-bottom: 14px;
